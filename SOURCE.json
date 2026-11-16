@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/Muneer320/klicky",
+  "commit": "e72b37854df46f9793146b4224b4cc17e5cc1e39",
+  "version": "0.1.0",
+  "files": {
+    "BarWidget.qml": "6424bce4c1c46316326ca67f433088e347b1c6b9e8904d3c25480285efac50e1",
+    "Controller.qml": "01c726a84fabc13ee19e755ce76a9a6948d01b4ebe22165d12ca26fbb0742219",
+    "ControlsPanel.qml": "6bdcacc20b399464589238794ba092675406459400983d019d592f911d4904a1",
+    "LICENSE": "e9f606a3c020bb671f6ef30bf4c9452a7d21a16cce0ba3bc9d30a5c3d7afa537",
+    "PanelText.qml": "26345680de183cfbb873339127f46192fd81c5c25b4dea2b1d48618f4fb21e32",
+    "README.md": "e98719599993cc4aea761758ba2a9b854082c8738533987dbcd432223af2b6e8",
+    "i18n/en.json": "be9d6b3c7f922022db9cfc7a2c51c15d9a2d91788ad0de914f397b68ea61467a",
+    "manifest.json": "e7f2328a26d5bf28ff632e02de146b778a97ecfff299ee1bb08b70b03459501a",
+    "move-placement.sh": "6ab1e29da367adffc76961cc034b14662349777199b3f94a4250f1afdbc05357"
+  }
+}
