@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import "Audio.js" as Audio
+import "Update.js" as Update
 
 Item {
   id: root
@@ -16,6 +17,15 @@ Item {
   property var packs: []
   property string error: ""
   property string actionError: ""
+  property bool checkingUpdates: false
+  property string updateResult: ""
+  property string updateError: ""
+  property string updateExecutable: ""
+  property bool updateOverflow: false
+  property bool updateInFlight: false
+  property bool updateCancelling: false
+  property bool updateLegacy: false
+  property double updateDeadline: 0
   property bool actionInFlight: false
   property bool statusInFlight: false
   property bool awaitingConfirmation: false
@@ -43,6 +53,14 @@ Item {
     pendingActions = []
     known = false
     clearAudio()
+    updateResult = ""
+    updateError = ""
+    updateExecutable = ""
+    checkingUpdates = false
+    if (updateInFlight) {
+      updateCancelling = true
+      updateCheck.running = false
+    }
     Qt.callLater(root.refresh)
   }
   onPanelOpenChanged: if (panelOpen) { forceOutputs = true; refresh() }
@@ -58,6 +76,70 @@ Item {
 
   function bounded(args, limit) {
     return ["timeout", "--kill-after=1s", limit, executable].concat(args)
+  }
+
+  function checkForUpdates() {
+    if (checkingUpdates || updateInFlight) return false
+    updateResult = ""
+    updateError = ""
+    updateOverflow = false
+    updateCheck.output = ""
+    updateCheck.diagnostic = ""
+    updateExecutable = executable
+    checkingUpdates = true
+    updateLegacy = false
+    updateDeadline = Date.now() + 25000
+    updateInFlight = true
+    updateCheck.command = bounded(["update", "--check", "--json"], "25s")
+    updateCheck.running = true
+    return true
+  }
+
+  function boundUpdateOutput(text) {
+    if (updateCheck.running && !updateOverflow && text.length > 4096) {
+      updateOverflow = true
+      updateCheck.running = false
+    }
+  }
+
+  function acceptUpdate(output, diagnostic, code) {
+    if (updateExecutable !== executable) return
+    if (!updateOverflow && output.length <= 4096 && diagnostic.length <= 4096
+        && !updateLegacy && Update.unsupportedJson(diagnostic, code)) {
+      const remaining = updateDeadline - Date.now()
+      if (remaining > 0) {
+        updateLegacy = true
+        updateCheck.output = ""
+        updateCheck.diagnostic = ""
+        Qt.callLater(function() {
+          if (!root.checkingUpdates || root.updateExecutable !== root.executable) return
+          const seconds = (root.updateDeadline - Date.now()) / 1000
+          if (seconds <= 0) {
+            root.checkingUpdates = false
+            root.updateError = "update.timeout"
+            return
+          }
+          updateCheck.command = root.bounded(["update", "--check"], seconds.toFixed(3) + "s")
+          root.updateInFlight = true
+          updateCheck.running = true
+        })
+        return
+      }
+      checkingUpdates = false
+      updateError = "update.timeout"
+      return
+    }
+    checkingUpdates = false
+    if (updateOverflow || output.length > 4096 || diagnostic.length > 4096) {
+      updateError = "update.invalid"
+    } else if (code === 124 || code === 137) {
+      updateError = "update.timeout"
+    } else if (code !== 0) {
+      updateError = /unrecognized subcommand ['"]update['"]/i.test(diagnostic) ? "update.older" : "update.failed"
+    } else {
+      try { updateResult = Update.summary(output, updateLegacy) }
+      catch (_) { updateError = "update.invalid" }
+    }
   }
 
   function acceptStatus(text, code) {
@@ -236,6 +318,34 @@ Item {
     onTriggered: root.refresh()
   }
   Timer { id: afterAction; interval: 50; onTriggered: root.refresh() }
+  Process {
+    id: updateCheck
+    // A streaming collector can retain its previous text when a stream is silent.
+    property string output: ""
+    property string diagnostic: ""
+    stdout: StdioCollector {
+      waitForEnd: false
+      onTextChanged: {
+        updateCheck.output = text
+        root.boundUpdateOutput(text)
+      }
+    }
+    stderr: StdioCollector {
+      waitForEnd: false
+      onTextChanged: {
+        updateCheck.diagnostic = text
+        root.boundUpdateOutput(text)
+      }
+    }
+    onExited: function(code) {
+      root.updateInFlight = false
+      if (root.updateCancelling) {
+        root.updateCancelling = false
+        return
+      }
+      root.acceptUpdate(output, diagnostic, code)
+    }
+  }
   Process {
     id: audioQuery
     stdout: StdioCollector { id: audioOutput; waitForEnd: false; onTextChanged: root.boundAudioOutput(text) }

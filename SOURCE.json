@@ -1,18 +1,19 @@
 {
   "repository": "https://github.com/Muneer320/klicky",
-  "commit": "fbcfbd353c32bead805a25c906827aded32b5e66",
+  "commit": "3ce71261e2a304c8eca87aa451f59a7e912b8d4d",
   "version": "0.2.0",
   "files": {
     "Audio.js": "6f082596461bc13d063df9410ca09d82006b6b546bc5a3ee3048528c0e2a3882",
     "BarWidget.qml": "f4d63603eee8ca7de65c41495f9de9dcee71b1308c96a91dda3b68598691726b",
-    "Controller.qml": "0a594db940b21c394979c0289e348186e69019dd908fc3f00d7c4087e598f1f7",
-    "ControlsPanel.qml": "4dbdfde292da239526fd0b74158d0dc5613f4ffb1510ac53fd87ec8413ae32a2",
+    "Controller.qml": "3d33394d3ab225156fdc3c580e8a5d74a9719e00a64b33ec31e5846b04982438",
+    "ControlsPanel.qml": "3d26318a79d14efab54a5dc09b50e87dbecc20ffa5a8d986140fb6fdde8f53f2",
     "KlickyIcon.qml": "0c61d4b113e91424bf6bab46237bc3170f61fd78b4d430aec9f9209285e43495",
     "LICENSE": "e9f606a3c020bb671f6ef30bf4c9452a7d21a16cce0ba3bc9d30a5c3d7afa537",
     "PanelText.qml": "26345680de183cfbb873339127f46192fd81c5c25b4dea2b1d48618f4fb21e32",
-    "README.md": "a93d8382b9eedcb146d6a50c4b76aaa9f472282bda8845bd781e89183bd793cd",
+    "README.md": "027fc42c217534de1ba6374deab76227eb663983279340fbd2fb5a279262858c",
+    "Update.js": "d6bb939068d84063bf055841296cc278f4fd3d8b934a59754377315c4e846460",
     "VolumeDraft.qml": "d7e33d4755fc5573f5046a3f66996766fba3a5fe6f12fc3d2df28e18a3c298e4",
-    "i18n/en.json": "f62e9c13882441f00f1ae7921d86de830573566bc310a60671add85b6e123452",
+    "i18n/en.json": "c273232b13a9c5748ec8bb56d69bd7229ea5d7ef3fe73dea924874af1f790cb3",
     "manifest.json": "e6eaf65e51b4be88729eec882178f27b492a4b14d8a38d86a7976a5f753167c2",
     "move-placement.sh": "6ab1e29da367adffc76961cc034b14662349777199b3f94a4250f1afdbc05357"
   }
